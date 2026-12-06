@@ -27,9 +27,6 @@ jobs:
     env:
       TF_VAR_region: ${{ vars.AWS_REGION }}
       TF_VAR_correo_demo: ${{ secrets.TF_VAR_CORREO_DEMO }}
-      TF_VAR_asg_min: "1"
-      TF_VAR_asg_max: "1"
-      TF_VAR_asg_deseado: "1"
     defaults:
       run:
         working-directory: terraform

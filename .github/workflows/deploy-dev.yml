@@ -71,6 +71,16 @@ jobs:
       - name: Terraform plan
         run: terraform plan -input=false -out=tfplan
 
+      - name: Exportar el plan a JSON
+        run: terraform show -json tfplan > ../tfplan.json
+
+      - name: Preparar OPA
+        uses: open-policy-agent/setup-opa@v2
+
+      - name: Evaluar las políticas OPA
+        working-directory: ${{ github.workspace }}
+        run: opa eval --fail-defined --format pretty -i tfplan.json -d policy "data.bookhive.deny[_]"
+
       - name: Terraform apply
         run: terraform apply -input=false tfplan
 

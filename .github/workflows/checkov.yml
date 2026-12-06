@@ -1,0 +1,43 @@
+name: Checkov (gobierno de seguridad)
+
+run-name: ${{ github.actor }} revisa Checkov (${{ github.sha }})
+
+on:
+  pull_request:
+    branches:
+      - integration
+      - development
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  checkov:
+    name: Checkov y comparación con la línea base
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el codigo
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar Checkov
+        run: pip install --quiet checkov==3.4.5
+
+      - name: Ejecutar Checkov sobre terraform
+        run: checkov -d terraform --framework terraform --quiet -o json > checkov.json || true
+
+      - name: Comparar con la línea base
+        run: |
+          fallos=$(jq '.summary.failed' checkov.json)
+          base=$(cat .checkov-baseline)
+          echo "Línea base: $base fallos · Ahora: $fallos fallos"
+          if [ "$fallos" -gt "$base" ]; then
+            echo "::error::Los fallos de Checkov subieron de $base a $fallos. Corrige antes de integrar."
+            exit 1
+          fi
+          awk -v b="$base" -v f="$fallos" 'BEGIN { printf "Reducción respecto a la línea base: %.1f %%\n", (b-f)*100/b }'

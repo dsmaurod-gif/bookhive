@@ -55,13 +55,13 @@ variable "instance_type" {
 }
 
 variable "asg_min" {
-  description = "Mínimo de instancias (1 por AZ)"
+  description = "Mínimo de instancias (2 en total, repartidas en las dos zonas)"
   type        = number
   default     = 2
 }
 
 variable "asg_max" {
-  description = "Máximo de instancias (5 por AZ)"
+  description = "Máximo de instancias (10 en total, repartidas en las dos zonas)"
   type        = number
   default     = 10
 }

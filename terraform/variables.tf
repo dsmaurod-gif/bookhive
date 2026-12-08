@@ -33,17 +33,6 @@ variable "zonas" {
   default     = ["us-east-2a", "us-east-2b"]
 }
 
-variable "ip_permitida_alb" {
-  description = "Rangos CIDR que pueden llamar al ALB por HTTP (solo PMV: en la arquitectura final entra CloudFront)"
-  type        = list(string)
-  default     = ["0.0.0.0/0"]
-
-  validation {
-    condition     = alltrue([for cidr in var.ip_permitida_alb : can(cidrhost(cidr, 0))])
-    error_message = "Cada valor debe ser un CIDR válido, por ejemplo 200.10.20.30/32."
-  }
-}
-
 variable "instance_type" {
   description = "Tipo de instancia de las EC2 Sync"
   type        = string

@@ -23,7 +23,17 @@ variable "api_url" {
   type        = string
 }
 
-variable "alb_dns_name" {
-  description = "Nombre DNS del ALB que atiende /ws"
+variable "nombre_sitio" {
+  description = "Nombre público del sitio (alias de CloudFront)"
+  type        = string
+}
+
+variable "nombre_origen" {
+  description = "Nombre con el que CloudFront llama al ALB; coincide con el certificado del ALB"
+  type        = string
+}
+
+variable "certificado_arn" {
+  description = "ARN del certificado de ACM en us-east-1 para CloudFront"
   type        = string
 }

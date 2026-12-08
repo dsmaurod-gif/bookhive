@@ -115,10 +115,12 @@ module "edge" {
     aws.virginia = aws.virginia
   }
 
-  proyecto     = var.proyecto
-  entorno      = var.entorno
-  region       = var.region
-  bucket_app   = module.data.bucket_app
-  api_url      = module.api.api_url
-  alb_dns_name = module.compute.alb_dns_name
+  proyecto        = var.proyecto
+  entorno         = var.entorno
+  region          = var.region
+  bucket_app      = module.data.bucket_app
+  api_url         = module.api.api_url
+  nombre_sitio    = local.nombre_sitio
+  nombre_origen   = local.nombre_origen
+  certificado_arn = module.certificados.certificado_cloudfront_arn
 }

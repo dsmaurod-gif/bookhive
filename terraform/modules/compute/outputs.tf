@@ -32,3 +32,8 @@ output "target_group_arn_suffix" {
   description = "Sufijo del ARN del grupo de destino: es la dimensión TargetGroup de las métricas de CloudWatch"
   value       = aws_lb_target_group.sync.arn_suffix
 }
+
+output "alb_zone_id" {
+  description = "ID de zona alojada del ALB: lo necesita el registro de alias de Route 53"
+  value       = aws_lb.sync.zone_id
+}

@@ -57,6 +57,7 @@ module "compute" {
   asg_max                     = var.asg_max
   asg_deseado                 = var.asg_deseado
   habilitar_agente_cloudwatch = var.habilitar_agente_cloudwatch
+  certificado_alb_arn         = module.certificados.certificado_alb_arn
 }
 
 module "messaging" {

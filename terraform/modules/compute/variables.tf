@@ -83,3 +83,8 @@ variable "habilitar_agente_cloudwatch" {
   type        = bool
   default     = true
 }
+
+variable "certificado_alb_arn" {
+  description = "ARN del certificado de ACM del ALB (regional), ya validado por DNS"
+  type        = string
+}

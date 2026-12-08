@@ -57,3 +57,8 @@ output "sitio_url" {
   description = "Dirección pública de BookHive con dominio propio"
   value       = "https://${local.nombre_sitio}"
 }
+
+output "alb_zone_id" {
+  description = "ID de zona alojada del ALB: lo necesita el registro de alias de Route 53"
+  value       = module.compute.alb_zone_id
+}

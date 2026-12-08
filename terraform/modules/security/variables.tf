@@ -18,3 +18,13 @@ variable "puerto_app" {
   type        = number
   default     = 3000
 }
+
+variable "region" {
+  description = "Región de AWS (para buscar las listas de prefijos de S3 y DynamoDB)"
+  type        = string
+}
+
+variable "vpc_cidr" {
+  description = "Rango de direcciones de la VPC (destino de los VPC endpoints de interfaz)"
+  type        = string
+}

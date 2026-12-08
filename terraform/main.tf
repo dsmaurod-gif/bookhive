@@ -15,6 +15,8 @@ module "security" {
   proyecto = var.proyecto
   entorno  = var.entorno
   vpc_id   = module.network.vpc_id
+  region   = var.region
+  vpc_cidr = module.network.vpc_cidr
 }
 
 module "data" {

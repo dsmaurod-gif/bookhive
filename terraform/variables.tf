@@ -96,3 +96,9 @@ variable "habilitar_agente_cloudwatch" {
   type        = bool
   default     = true
 }
+
+variable "dominio" {
+  description = "Dominio propio de BookHive; su zona alojada persistente vive en terraform/dominio"
+  type        = string
+  default     = "bookhivegrupo7.xyz"
+}

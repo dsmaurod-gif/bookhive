@@ -52,3 +52,8 @@ output "cloudfront_dominio" {
   description = "Dominio de CloudFront: la entrada pública de BookHive"
   value       = module.edge.cloudfront_dominio
 }
+
+output "sitio_url" {
+  description = "Dirección pública de BookHive con dominio propio"
+  value       = "https://${local.nombre_sitio}"
+}

@@ -13,11 +13,6 @@ variable "vpc_id" {
   type        = string
 }
 
-variable "ip_permitida" {
-  description = "CIDR que pueden llamar al ALB por HTTP (PMV). En la arquitectura final solo entra CloudFront por 443"
-  type        = list(string)
-}
-
 variable "puerto_app" {
   description = "Puerto en el que escucha EC2 Sync"
   type        = number

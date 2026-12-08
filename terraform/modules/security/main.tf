@@ -2,6 +2,11 @@ locals {
   prefijo = "${var.proyecto}-${var.entorno}"
 }
 
+# Lista de prefijos administrada por AWS con las direcciones desde las que CloudFront llama a los orígenes.
+data "aws_ec2_managed_prefix_list" "cloudfront" {
+  name = "com.amazonaws.global.cloudfront.origin-facing"
+}
+
 resource "aws_security_group" "alb" {
   name        = "${local.prefijo}-sg-alb"
   description = "ALB regional: entrada HTTP del PMV, salida solo hacia EC2 Sync"
@@ -52,15 +57,13 @@ resource "aws_security_group" "lambda" {
   }
 }
 
-resource "aws_vpc_security_group_ingress_rule" "alb_http" {
-  for_each = toset(var.ip_permitida)
-
+resource "aws_vpc_security_group_ingress_rule" "alb_https_cloudfront" {
   security_group_id = aws_security_group.alb.id
-  description       = "HTTP del PMV desde ${each.value}"
+  description       = "HTTPS 443 solo desde CloudFront"
   ip_protocol       = "tcp"
-  from_port         = 80
-  to_port           = 80
-  cidr_ipv4         = each.value
+  from_port         = 443
+  to_port           = 443
+  prefix_list_id    = data.aws_ec2_managed_prefix_list.cloudfront.id
 }
 
 resource "aws_vpc_security_group_egress_rule" "alb_hacia_app" {

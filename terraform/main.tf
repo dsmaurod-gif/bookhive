@@ -12,10 +12,9 @@ module "network" {
 module "security" {
   source = "./modules/security"
 
-  proyecto     = var.proyecto
-  entorno      = var.entorno
-  vpc_id       = module.network.vpc_id
-  ip_permitida = var.ip_permitida_alb
+  proyecto = var.proyecto
+  entorno  = var.entorno
+  vpc_id   = module.network.vpc_id
 }
 
 module "data" {

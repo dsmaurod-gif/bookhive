@@ -37,3 +37,20 @@ resource "aws_cloudwatch_metric_alarm" "asg_cpu_alta" {
   alarm_actions       = [var.sns_alertas_arn]
   ok_actions          = [var.sns_alertas_arn]
 }
+
+resource "aws_cloudwatch_metric_alarm" "asg_cerca_del_tope" {
+  alarm_name          = "${local.prefijo}-asg-cerca-del-tope"
+  alarm_description   = "El grupo de EC2 Sync llegó al 80 % de su tope de instancias (RNF-15)"
+  namespace           = "AWS/AutoScaling"
+  metric_name         = "GroupInServiceInstances"
+  dimensions          = { AutoScalingGroupName = var.asg_nombre }
+  statistic           = "Maximum"
+  period              = 60
+  evaluation_periods  = 1
+  threshold           = ceil(var.asg_max * 0.8)
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [var.sns_alertas_arn]
+  ok_actions          = [var.sns_alertas_arn]
+}
+

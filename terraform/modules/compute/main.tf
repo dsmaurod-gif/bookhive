@@ -266,6 +266,13 @@ resource "aws_autoscaling_group" "sync" {
   health_check_grace_period = 600
   wait_for_capacity_timeout = "0"
 
+  metrics_granularity = "1Minute"
+  enabled_metrics = [
+    "GroupDesiredCapacity",
+    "GroupInServiceInstances",
+    "GroupMaxSize",
+  ]
+
   launch_template {
     id      = aws_launch_template.sync.id
     version = aws_launch_template.sync.latest_version

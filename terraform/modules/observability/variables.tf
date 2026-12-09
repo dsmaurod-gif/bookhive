@@ -62,3 +62,8 @@ variable "dlq_nombre" {
   description = "Nombre de la cola de mensajes fallidos"
   type        = string
 }
+
+variable "asg_max" {
+  description = "Máximo de instancias del Auto Scaling; la alarma avisa al llegar al 80 % de este valor (RNF-15)"
+  type        = number
+}

@@ -100,6 +100,7 @@ module "observability" {
   alb_arn_suffix            = module.compute.alb_arn_suffix
   target_group_arn_suffix   = module.compute.target_group_arn_suffix
   asg_nombre                = module.compute.asg_nombre
+  asg_max                   = var.asg_max
   api_nombre                = module.api.api_nombre
   api_stage                 = module.api.stage_nombre
   lambda_api_nombre         = module.api.lambda_nombre

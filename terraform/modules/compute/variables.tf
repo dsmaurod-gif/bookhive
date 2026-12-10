@@ -88,3 +88,36 @@ variable "certificado_alb_arn" {
   description = "ARN del certificado de ACM del ALB (regional), ya validado por DNS"
   type        = string
 }
+
+variable "user_pool_id" {
+  description = "ID del grupo de usuarios de Cognito (para validar el JWT)"
+  type        = string
+}
+
+variable "user_pool_client_id" {
+  description = "ID del cliente de la aplicación en Cognito (el JWT debe ser de este cliente)"
+  type        = string
+}
+
+variable "jwks_contenido" {
+  description = "Claves públicas de Cognito en JSON, descargadas por Terraform"
+  type        = string
+}
+
+variable "cache_primario" {
+  description = "Endpoint de escritura y pub/sub de ElastiCache (vacío en dev sin caché)"
+  type        = string
+  default     = ""
+}
+
+variable "cache_lector" {
+  description = "Endpoint de lectura de ElastiCache (vacío en dev sin caché)"
+  type        = string
+  default     = ""
+}
+
+variable "max_conexiones" {
+  description = "Tope de conexiones WebSocket por instancia (RNF-15)"
+  type        = number
+  default     = 10000
+}

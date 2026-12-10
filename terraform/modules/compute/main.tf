@@ -78,6 +78,14 @@ resource "aws_s3_object" "ansible" {
   etag   = filemd5("${local.ansible_dir}/${each.value}")
 }
 
+# Claves públicas de Cognito para validar el JWT; quedan en /opt/bookhive/ansible/jwks.json
+resource "aws_s3_object" "jwks" {
+  bucket       = aws_s3_bucket.ansible.id
+  key          = "ansible/jwks.json"
+  content      = var.jwks_contenido
+  content_type = "application/json"
+}
+
 
 data "aws_iam_policy_document" "ec2_confianza" {
   statement {
@@ -188,14 +196,19 @@ resource "aws_launch_template" "sync" {
   }
 
   user_data = base64encode(templatefile("${path.module}/user_data.sh.tftpl", {
-    bucket_ansible   = aws_s3_bucket.ansible.id
-    region           = var.region
-    tabla            = var.tabla_notas_nombre
-    entorno          = var.entorno
-    puerto_app       = var.puerto_app
-    ansible_sha      = local.ansible_sha
-    habilitar_agente = var.habilitar_agente_cloudwatch
-    grupo_logs       = aws_cloudwatch_log_group.sync.name
+    bucket_ansible      = aws_s3_bucket.ansible.id
+    region              = var.region
+    tabla               = var.tabla_notas_nombre
+    entorno             = var.entorno
+    puerto_app          = var.puerto_app
+    ansible_sha         = local.ansible_sha
+    habilitar_agente    = var.habilitar_agente_cloudwatch
+    grupo_logs          = aws_cloudwatch_log_group.sync.name
+    user_pool_id        = var.user_pool_id
+    user_pool_client_id = var.user_pool_client_id
+    cache_primario      = var.cache_primario
+    cache_lector        = var.cache_lector
+    max_conexiones      = var.max_conexiones
   }))
 
   update_default_version = true
@@ -293,7 +306,7 @@ resource "aws_autoscaling_group" "sync" {
     propagate_at_launch = true
   }
 
-  depends_on = [aws_s3_object.ansible]
+  depends_on = [aws_s3_object.ansible, aws_s3_object.jwks]
 
   lifecycle {
     ignore_changes = [desired_capacity]

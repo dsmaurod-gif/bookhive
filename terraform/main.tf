@@ -57,6 +57,11 @@ module "compute" {
   asg_max                     = var.asg_max
   asg_deseado                 = var.asg_deseado
   habilitar_agente_cloudwatch = var.habilitar_agente_cloudwatch
+  user_pool_id                = module.auth.user_pool_id
+  user_pool_client_id         = module.auth.user_pool_client_id
+  jwks_contenido              = data.http.jwks.response_body
+  cache_primario              = module.data.cache_endpoint_primario
+  cache_lector                = module.data.cache_endpoint_lector
   certificado_alb_arn         = module.certificados.certificado_alb_arn
 }
 

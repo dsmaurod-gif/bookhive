@@ -45,3 +45,7 @@ ansible/collections/
 
 !terraform/entornos/
 !terraform/entornos/*.tfvars
+
+# Ruedas de pip que el pipeline descarga antes de subir Ansible al bucket (no se versionan)
+ansible/roles/sync_python/files/wheels/
+

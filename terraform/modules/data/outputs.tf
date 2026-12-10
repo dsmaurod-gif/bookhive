@@ -32,3 +32,8 @@ output "cache_endpoint_primario" {
   description = "Endpoint del primario de ElastiCache (vacío si está deshabilitado)"
   value       = var.habilitar_cache ? aws_elasticache_replication_group.cache[0].primary_endpoint_address : ""
 }
+
+output "cache_endpoint_lector" {
+  description = "Endpoint de lectura de ElastiCache, local a cada zona (vacío si está deshabilitado)"
+  value       = var.habilitar_cache ? aws_elasticache_replication_group.cache[0].reader_endpoint_address : ""
+}

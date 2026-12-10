@@ -26,5 +26,10 @@ ansible-playbook site.yml \
   -e "entorno=${entorno}" \
   -e "puerto_app=${puerto_app}" \
   -e "habilitar_agente_cw=${habilitar_agente}" \
-  -e "grupo_logs=${grupo_logs}"
+  -e "grupo_logs=${grupo_logs}" \
+  -e "user_pool_id=${user_pool_id}" \
+  -e "user_pool_client_id=${user_pool_client_id}" \
+  -e "cache_primario=${cache_primario}" \
+  -e "cache_lector=${cache_lector}" \
+  -e "max_conexiones=${max_conexiones}"
 

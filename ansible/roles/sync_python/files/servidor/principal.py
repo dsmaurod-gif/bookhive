@@ -72,7 +72,10 @@ async def main():
 
     parar = asyncio.get_running_loop().create_future()
     for senal in (signal.SIGTERM, signal.SIGINT):
-        asyncio.get_running_loop().add_signal_handler(senal, parar.set_result, None)
+        try:
+            asyncio.get_running_loop().add_signal_handler(senal, parar.set_result, None)
+        except NotImplementedError:
+            pass  # Windows no soporta add_signal_handler en ProactorEventLoop
 
     async with serve(atender, "0.0.0.0", cfg.puerto, process_request=revisar,
                      max_size=64 * 1024, ping_interval=20, ping_timeout=20):

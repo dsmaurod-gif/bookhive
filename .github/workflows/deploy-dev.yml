@@ -22,7 +22,7 @@ concurrency:
 jobs:
   desplegar:
     name: Terraform plan y apply (dev)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: dev
     env:
       TF_VAR_region: ${{ vars.AWS_REGION }}

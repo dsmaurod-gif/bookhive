@@ -33,17 +33,6 @@ variable "zonas" {
   default     = ["us-east-2a", "us-east-2b"]
 }
 
-variable "ip_permitida_alb" {
-  description = "Rangos CIDR que pueden llamar al ALB por HTTP (solo PMV: en la arquitectura final entra CloudFront)"
-  type        = list(string)
-  default     = ["0.0.0.0/0"]
-
-  validation {
-    condition     = alltrue([for cidr in var.ip_permitida_alb : can(cidrhost(cidr, 0))])
-    error_message = "Cada valor debe ser un CIDR válido, por ejemplo 200.10.20.30/32."
-  }
-}
-
 variable "instance_type" {
   description = "Tipo de instancia de las EC2 Sync"
   type        = string
@@ -51,13 +40,13 @@ variable "instance_type" {
 }
 
 variable "asg_min" {
-  description = "Mínimo de instancias del Auto Scaling (1 por AZ)"
+  description = "Mínimo de instancias del Auto Scaling (2 en total, repartidas en las dos zonas)"
   type        = number
   default     = 2
 }
 
 variable "asg_max" {
-  description = "Máximo de instancias del Auto Scaling (5 por AZ)"
+  description = "Máximo de instancias del Auto Scaling (10 en total, repartidas en las dos zonas)"
   type        = number
   default     = 10
 }
@@ -95,4 +84,10 @@ variable "habilitar_agente_cloudwatch" {
   description = "Instala el agente de CloudWatch en las EC2 y crea los endpoints de logs y monitoring (suman costo por hora)"
   type        = bool
   default     = true
+}
+
+variable "dominio" {
+  description = "Dominio propio de BookHive; su zona alojada persistente vive en terraform/dominio"
+  type        = string
+  default     = "bookhivegrupo7.xyz"
 }

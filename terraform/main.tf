@@ -12,10 +12,11 @@ module "network" {
 module "security" {
   source = "./modules/security"
 
-  proyecto     = var.proyecto
-  entorno      = var.entorno
-  vpc_id       = module.network.vpc_id
-  ip_permitida = var.ip_permitida_alb
+  proyecto = var.proyecto
+  entorno  = var.entorno
+  vpc_id   = module.network.vpc_id
+  region   = var.region
+  vpc_cidr = module.network.vpc_cidr
 }
 
 module "data" {
@@ -56,6 +57,12 @@ module "compute" {
   asg_max                     = var.asg_max
   asg_deseado                 = var.asg_deseado
   habilitar_agente_cloudwatch = var.habilitar_agente_cloudwatch
+  user_pool_id                = module.auth.user_pool_id
+  user_pool_client_id         = module.auth.user_pool_client_id
+  jwks_contenido              = data.http.jwks.response_body
+  cache_primario              = module.data.cache_endpoint_primario
+  cache_lector                = module.data.cache_endpoint_lector
+  certificado_alb_arn         = module.certificados.certificado_alb_arn
 }
 
 module "messaging" {
@@ -98,6 +105,7 @@ module "observability" {
   alb_arn_suffix            = module.compute.alb_arn_suffix
   target_group_arn_suffix   = module.compute.target_group_arn_suffix
   asg_nombre                = module.compute.asg_nombre
+  asg_max                   = var.asg_max
   api_nombre                = module.api.api_nombre
   api_stage                 = module.api.stage_nombre
   lambda_api_nombre         = module.api.lambda_nombre
@@ -113,10 +121,12 @@ module "edge" {
     aws.virginia = aws.virginia
   }
 
-  proyecto     = var.proyecto
-  entorno      = var.entorno
-  region       = var.region
-  bucket_app   = module.data.bucket_app
-  api_url      = module.api.api_url
-  alb_dns_name = module.compute.alb_dns_name
+  proyecto        = var.proyecto
+  entorno         = var.entorno
+  region          = var.region
+  bucket_app      = module.data.bucket_app
+  api_url         = module.api.api_url
+  nombre_sitio    = local.nombre_sitio
+  nombre_origen   = local.nombre_origen
+  certificado_arn = module.certificados.certificado_cloudfront_arn
 }

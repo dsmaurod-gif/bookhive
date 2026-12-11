@@ -27,9 +27,6 @@ jobs:
     env:
       TF_VAR_region: ${{ vars.AWS_REGION }}
       TF_VAR_correo_demo: ${{ secrets.TF_VAR_CORREO_DEMO }}
-      TF_VAR_asg_min: "1"
-      TF_VAR_asg_max: "1"
-      TF_VAR_asg_deseado: "1"
     defaults:
       run:
         working-directory: terraform
@@ -43,6 +40,32 @@ jobs:
           python3 -m venv /tmp/venv-ansible
           /tmp/venv-ansible/bin/pip install --quiet ansible-core
           /tmp/venv-ansible/bin/ansible-galaxy collection install -r ansible/requirements.yml -p ansible/collections
+
+      - name: Descargar las librerías del servidor como ruedas (las instancias no tienen internet)
+        working-directory: ${{ github.workspace }}
+        run: |
+          RUEDAS=ansible/roles/sync_python/files/wheels
+          mkdir -p "$RUEDAS"
+          pip download \
+            -r ansible/roles/sync_python/files/requirements.txt \
+            -d "$RUEDAS" \
+            --platform manylinux2014_x86_64 \
+            --platform manylinux_2_17_x86_64 \
+            --platform manylinux_2_28_x86_64 \
+            --platform manylinux_2_34_x86_64 \
+            --python-version 3.9.16 \
+            --implementation cp \
+            --abi cp39 --abi abi3 --abi none \
+            --only-binary=:all:
+          # Comprobar que el conjunto es instalable en Amazon Linux (Python 3.9, x86_64) sin internet
+          pip install --no-index --find-links "$RUEDAS" \
+            --target /tmp/prueba-ruedas \
+            --platform manylinux2014_x86_64 --platform manylinux_2_17_x86_64 \
+            --platform manylinux_2_28_x86_64 --platform manylinux_2_34_x86_64 \
+            --python-version 3.9.16 --implementation cp --abi cp39 --abi abi3 --abi none \
+            --only-binary=:all: \
+            -r ansible/roles/sync_python/files/requirements.txt
+          ls -lh "$RUEDAS"
 
       - name: Preparar Terraform
         uses: hashicorp/setup-terraform@v3
@@ -73,6 +96,16 @@ jobs:
 
       - name: Terraform plan
         run: terraform plan -input=false -out=tfplan
+
+      - name: Exportar el plan a JSON
+        run: terraform show -json tfplan > ../tfplan.json
+
+      - name: Preparar OPA
+        uses: open-policy-agent/setup-opa@v2
+
+      - name: Evaluar las políticas OPA
+        working-directory: ${{ github.workspace }}
+        run: opa eval --fail-defined --format pretty -i tfplan.json -d policy "data.bookhive.deny[_]"
 
       - name: Terraform apply
         run: terraform apply -input=false tfplan

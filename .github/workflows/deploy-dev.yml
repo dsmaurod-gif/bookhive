@@ -40,6 +40,11 @@ jobs:
           python3 -m venv /tmp/venv-ansible
           /tmp/venv-ansible/bin/pip install --quiet ansible-core
           /tmp/venv-ansible/bin/ansible-galaxy collection install -r ansible/requirements.yml -p ansible/collections
+      
+      - name: Preparar Python 3.9 (igual que las instancias, para resolver bien las dependencias)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
 
       - name: Descargar las librerías del servidor como ruedas (las instancias no tienen internet)
         working-directory: ${{ github.workspace }}

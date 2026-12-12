@@ -1,0 +1,114 @@
+---
+# Servidor real de EC2 Sync (Python): reemplaza al nginx de prueba (sync_stub).
+# Las instancias NO tienen internet: las librerías salen de ruedas (.whl) que el pipeline descargó
+# y subió al bucket junto con este rol; el paquete python3 sale del repositorio de Amazon Linux por S3.
+
+- name: Comprobar que el pipeline dejó las ruedas de las librerías
+  ansible.builtin.find:
+    paths: "{{ role_path }}/files/wheels"
+    patterns: "*.whl"
+  register: ruedas
+
+- name: Parar si faltan las ruedas (el pipeline no las descargó)
+  ansible.builtin.fail:
+    msg: "No hay ruedas en roles/sync_python/files/wheels. Revisa el paso que las descarga en deploy-dev.yml."
+  when: ruedas.matched == 0
+
+- name: Comprobar que el pipeline dejó las claves públicas de Cognito (JWKS)
+  ansible.builtin.stat:
+    path: /opt/bookhive/ansible/jwks.json
+  register: jwks
+
+- name: Parar si falta jwks.json
+  ansible.builtin.fail:
+    msg: "Falta /opt/bookhive/ansible/jwks.json. Terraform debe subirlo al bucket (aws_s3_object.jwks)."
+  when: not jwks.stat.exists
+
+- name: Instalar Python y pip
+  ansible.builtin.dnf:
+    name:
+      - python3
+      - python3-pip
+    state: present
+
+- name: Crear el usuario del servicio (sin shell, sin carpeta personal)
+  ansible.builtin.user:
+    name: bookhive
+    system: true
+    shell: /sbin/nologin
+    create_home: false
+
+- name: Crear las carpetas del servidor
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - /opt/bookhive/app
+    - /opt/bookhive/libs
+    - /etc/bookhive
+
+- name: Copiar el código del servidor
+  ansible.builtin.copy:
+    src: servidor
+    dest: /opt/bookhive/app/
+    owner: root
+    group: root
+    mode: preserve
+  notify: Reiniciar el servidor
+
+- name: Instalar las librerías desde las ruedas locales (sin internet)
+  ansible.builtin.command:
+    cmd: >-
+      python3 -m pip install --no-index
+      --find-links {{ role_path }}/files/wheels
+      --target /opt/bookhive/libs
+      -r {{ role_path }}/files/requirements.txt
+    creates: /opt/bookhive/libs/websockets
+  notify: Reiniciar el servidor
+
+- name: Escribir la configuración del servidor
+  ansible.builtin.template:
+    src: sync.env.j2
+    dest: /etc/bookhive/sync.env
+    owner: root
+    group: bookhive
+    mode: "0640"
+  notify: Reiniciar el servidor
+
+- name: Instalar el servicio de systemd
+  ansible.builtin.template:
+    src: bookhive-sync.service.j2
+    dest: /etc/systemd/system/bookhive-sync.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - Recargar systemd
+    - Reiniciar el servidor
+
+- name: Aplicar los cambios pendientes antes de arrancar
+  ansible.builtin.meta: flush_handlers
+
+- name: Habilitar e iniciar el servidor
+  ansible.builtin.systemd:
+    name: bookhive-sync
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Verificar que el servidor responde en /health (lo que consulta el ALB)
+  ansible.builtin.uri:
+    url: "http://localhost:{{ puerto_app }}/health"
+    status_code: 200
+  register: salud
+  retries: 10
+  delay: 3
+  until: salud.status == 200
+
+- name: Verificar que /ws rechaza a quien no trae token (JWT obligatorio al abrir)
+  ansible.builtin.uri:
+    url: "http://localhost:{{ puerto_app }}/ws?sala=verificacion"
+    status_code: 401

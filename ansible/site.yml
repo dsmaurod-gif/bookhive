@@ -1,0 +1,10 @@
+---
+
+- name: Configurar servidor EC2 Sync de BookHive
+  hosts: sync
+  become: true
+  roles:
+    - sync_python
+    - red_websocket
+    - role: agente_cloudwatch
+      when: habilitar_agente_cw | default(false) | bool

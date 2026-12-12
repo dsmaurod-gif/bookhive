@@ -1,0 +1,21 @@
+# Archivo generado por Ansible: no editar a mano en la instancia.
+[Unit]
+Description=BookHive EC2 Sync (WebSocket)
+After=network.target
+
+[Service]
+User=bookhive
+Group=bookhive
+EnvironmentFile=/etc/bookhive/sync.env
+Environment=PYTHONPATH=/opt/bookhive/libs:/opt/bookhive/app
+ExecStart=/usr/bin/python3 -m servidor
+Restart=always
+RestartSec=3
+# Una conexión WebSocket abierta es un archivo abierto: el límite por defecto (1024) no alcanza
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
